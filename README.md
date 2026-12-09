@@ -1,6 +1,6 @@
 # The True Cost of Late-Night Doomscrolling
 
-*"Just a couple of TikToks and then I'm snoozing."* Hours later it's 1 AM, and the next day you have no energy at all.
+for cs 363m
 
 This project measures how nighttime habits (screen time, which app you use, screen brightness, caffeine, exercise) affect sleep, and builds a **two-stage machine learning pipeline** that predicts next-day fatigue using only information available *before* you go to sleep.
 
@@ -45,11 +45,18 @@ The two-stage pipeline does better on fatigue than the best direct, single-stage
 ## Repository structure
 
 ```
-├── notebooks/
-│   └── sleep_debt_analysis.ipynb   # Full analysis: EDA, experiments, tuning, pipeline
-├── src/
-│   └── two_stage_pipeline.py       # Standalone script that reproduces the final pipeline
-├── figures/                        # Plots exported from the notebook
+├── notebooks/                          # Run in order
+│   ├── 01_eda.ipynb                    # Data profiling, distributions, correlations
+│   ├── 02_feature_engineering.ipynb    # Preprocessing, split, feature engineering experiments
+│   ├── 03_model_tuning.ipynb           # GridSearchCV over Ridge / Random Forest / XGBoost
+│   └── 04_two_stage_pipeline.ipynb     # Final pipeline, feature importances, evaluation
+├── src/sleep_debt/                     # Shared code used by notebooks 03-04 and the script
+│   ├── data.py                         # Loading, preprocessing, stratified split
+│   ├── features.py                     # Interaction features and scaling
+│   └── pipeline.py                     # Two-stage XGBoost fit/predict
+├── scripts/
+│   └── train_pipeline.py               # Trains and evaluates the pipeline end to end
+├── figures/                            # Plots exported from the notebooks
 ├── data/
 │   └── README.md                   # How to download the dataset
 ├── requirements.txt
@@ -69,13 +76,15 @@ Download the dataset into `data/` (see [data/README.md](data/README.md)), then d
 
 ```bash
 # Run the final pipeline end to end
-python src/two_stage_pipeline.py --data data/bedtime_screentime_sleep_debt.csv
+python scripts/train_pipeline.py
 
-# Or explore the full analysis
-jupyter notebook notebooks/sleep_debt_analysis.ipynb
+# Or step through the analysis (start Jupyter from the notebooks/ folder)
+cd notebooks && jupyter notebook
 ```
 
-> The notebook was first written in Google Colab. To run it there, upload the CSV and change the path in the loading cell back to `/content/bedtime_screentime_sleep_debt.csv`.
+> Each notebook runs on its own. Notebooks 03 and 04 rebuild their data with `src/sleep_debt`, so you don't have to run 02 first.
+>
+> The notebooks were first written in Google Colab. To run them there, upload the CSV and `src/` folder and adjust the paths.
 
 ## Limitations
 
